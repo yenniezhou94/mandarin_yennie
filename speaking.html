@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaking · 一碗粥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encouraging speaking coach, calm
+   IDEA: 跟读 (listen and repeat) card: speaker on the left, microphone on the right
+   PICTURE: the practice card: sentence large, two round buttons, characters turning jade as they are spoken
+   COLOUR/TYPE: white, ink, Chinese red for mic, jade for matched; Noto Serif SC + Inter
+   LAYOUT: title, mode tabs, progress, practice card, result, list of items */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15171a);--paper:light-dark(#fbfaf7,#1d2024);--ink:light-dark(#1b1b1f,#eceae4);--mute:light-dark(#62656b,#a3a6ab);--red:light-dark(#c8102e,#ff6b6b);--jade:light-dark(#1f7a6c,#5fd0bd);--mark:light-dark(#fde8e4,#3a2326);--soft:light-dark(#e4f1ee,#1f3330);--line:light-dark(#e6e2da,#30343a);--card:light-dark(#ffffff,#262a30)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px)}
+button,select{font:inherit;color:var(--ink);min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--paper);padding:0 16px;cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.main{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+h1{font:700 clamp(32px,6vw,48px)/1.05 "Noto Serif SC",serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mute);margin:0 0 18px;max-width:68ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.top{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin-bottom:12px;font-size:15px}
+.top label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}
+.top input{width:20px;height:20px;accent-color:var(--red)}
+.prog{flex:1 1 140px;height:8px;background:var(--line);border-radius:8px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--jade);width:0;transition:width .3s}
+</style>
+<h1>Speaking 跟读</h1>
+<p class="sub">Dengarkan kalimatnya, lalu tekan tombol mikrofon dan ucapkan kalimat itu. Huruf yang terdengar benar akan berubah hijau.</p>
+<div class="tabs" role="tablist">
+  <button type="button" role="tab" id="t0" aria-selected="true">Kalimat (13)</button>
+  <button type="button" role="tab" id="t1" aria-selected="false">Kosakata (21)</button>
+</div>
+<div class="top">
+  <span><b id="num">1</b> / <b id="tot">13</b></span>
+  <div class="prog"><i id="bar"></i></div>
+  <label><input type="checkbox" id="showTx" checked> Teks</label>
+  <label><input type="checkbox" id="showPy" checked> Pinyin</label>
+  <select id="rate" aria-label="Kecepatan suara"><option value="0.6">Pelan</option><option value="0.8" selected>Sedang</option><option value="1">Normal</option></select>
+</div>
+
+<style>
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,3vw,32px)}
+.target{font:400 clamp(26px,4.4vw,36px)/1.6 "Noto Serif SC",serif;margin:0;min-height:1.6em;letter-spacing:.02em}
+.target span{transition:color .2s}
+.target .ok{color:var(--jade);font-weight:700}
+.target .miss{color:var(--red);text-decoration:underline wavy;text-underline-offset:6px}
+.target.hidden span{color:transparent;background:var(--line);border-radius:4px}
+.target.hidden.done span{color:inherit;background:none}
+.target.hidden.done .ok{color:var(--jade)}.target.hidden.done .miss{color:var(--red)}
+.pyl{color:var(--jade);font-weight:600;font-size:17px;margin:4px 0 0}
+.idl{color:var(--mute);margin:4px 0 0}
+.btns{display:flex;justify-content:center;gap:clamp(24px,8vw,64px);margin:26px 0 8px}
+.rb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.round{width:84px;height:84px;border-radius:50%;padding:0;font-size:32px;border:0}
+.spk{background:var(--soft);color:var(--jade)}
+.mic{background:var(--red);color:#fff;box-shadow:0 6px 0 light-dark(#8c0a20,#a33)}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 14px light-dark(#c8102e33,#ff6b6b33)}}
+.heard{min-height:28px;text-align:center;color:var(--mute);font-size:15px}
+.heard b{color:var(--ink);font:400 19px "Noto Serif SC",serif}
+.score{display:none;text-align:center;margin-top:10px}
+.score.show{display:block}
+.score .pct{font:700 44px/1 Inter,sans-serif}
+.score .m{font-weight:600;margin-top:4px}
+.self{display:none;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:12px}
+.self.show{display:flex}
+.note{display:none;background:var(--mark);border-radius:10px;padding:10px 14px;font-size:14px;margin-top:14px}
+.note.show{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;margin-top:18px}
+</style>
+<div class="card">
+  <p class="target" id="target"></p>
+  <p class="pyl" id="py"></p>
+  <p class="idl" id="id"></p>
+  <div class="btns">
+    <div class="rb"><button type="button" class="round spk" id="listen" aria-label="Dengar">🔊</button>Dengar</div>
+    <div class="rb"><button type="button" class="round mic" id="mic" aria-label="Bicara">🎤</button><span id="micLbl">Bicara</span></div>
+  </div>
+  <div class="heard" id="heard" aria-live="polite"></div>
+  <div class="score" id="score"><div class="pct" id="pct"></div><div class="m" id="sm"></div></div>
+  <div class="self" id="self">
+    <button type="button" id="selfOk">✅ Sudah lancar</button>
+    <button type="button" id="selfAgain">🔁 Perlu latihan lagi</button>
+  </div>
+  <div class="note" id="note"></div>
+  <div class="nav"><button type="button" id="prev">← Sebelumnya</button><button type="button" class="main" id="next">Berikutnya →</button></div>
+</div>
+
+<style>
+h2{font:700 24px/1.2 "Noto Serif SC",Inter,serif;margin:36px 0 10px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:8px}
+.list button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;font:400 17px "Noto Serif SC",serif;padding:8px 12px}
+.list button.cur{border-color:var(--red)}
+.list small{font:600 13px Inter,sans-serif;color:var(--jade);flex:none}
+</style>
+<h2>Daftar latihan</h2>
+<div class="list" id="list"></div>
+
+</div>
+
+<script>
+{
+const S=[
+['张雪的梦想是拿到中国政府奖学金。','Zhāng Xuě de mèngxiǎng shì nádào Zhōngguó zhèngfǔ jiǎngxuéjīn.','Impian Zhang Xue adalah mendapatkan beasiswa pemerintah Tiongkok.'],
+['离考试越近，她心里越没底。','Lí kǎoshì yuè jìn, tā xīnli yuè méi dǐ.','Semakin dekat ujian, hatinya semakin tidak yakin.'],
+['张雪越来越不耐烦。','Zhāng Xuě yuè lái yuè bú nàifán.','Zhang Xue semakin lama semakin tidak sabar.'],
+['她把笔一扔，趴在了桌子上。','Tā bǎ bǐ yì rēng, pā zài le zhuōzi shang.','Dia melempar penanya, lalu menelungkup di atas meja.'],
+['妈妈端来一碗热粥。','Māma duānlái yì wǎn rè zhōu.','Ibu membawa semangkuk bubur hangat.'],
+['张雪终于做完了最后一道题。','Zhāng Xuě zhōngyú zuòwán le zuìhòu yí dào tí.','Zhang Xue akhirnya selesai mengerjakan soal terakhir.'],
+['妈妈靠在沙发上睡着了。','Māma kào zài shāfā shang shuìzháo le.','Ibu tertidur bersandar di sofa.'],
+['妈妈一直在悄悄帮她准备申请奖学金的材料。','Māma yìzhí zài qiāoqiāo bāng tā zhǔnbèi shēnqǐng jiǎngxuéjīn de cáiliào.','Selama ini ibu diam-diam membantunya menyiapkan berkas pendaftaran beasiswa.'],
+['妈妈从来不说“加油”之类的话。','Māma cónglái bù shuō "jiāyóu" zhī lèi de huà.','Ibu tidak pernah mengucapkan kata-kata seperti "semangat".'],
+['妈妈的爱就藏在这些细节里。','Māma de ài jiù cáng zài zhèxiē xìjié li.','Cinta ibu tersembunyi dalam hal-hal kecil ini.'],
+['她轻轻地把被子盖在妈妈的肩膀上。','Tā qīngqīng de bǎ bèizi gài zài māma de jiānbǎng shang.','Dia dengan lembut menyelimuti bahu ibu.'],
+['桌上居然放着一份早餐。','Zhuō shang jūrán fàngzhe yí fèn zǎocān.','Di atas meja ternyata ada sarapan.'],
+['今天换我来爱护您。','Jīntiān huàn wǒ lái àihù nín.','Hari ini gantian aku yang menyayangi dan menjaga Ibu.']
+];
+const W=[['奖学金','jiǎngxuéjīn','beasiswa'],['复习','fùxí','mengulang pelajaran'],['没底','méi dǐ','tidak yakin'],['不耐烦','bú nàifán','tidak sabar'],['抱怨','bàoyuàn','mengeluh'],['一辈子','yíbèizi','seumur hidup'],['趴','pā','menelungkup'],['端','duān','membawa (mangkuk)'],['粥','zhōu','bubur'],['凌晨','língchén','dini hari'],['屏幕','píngmù','layar'],['复印','fùyìn','memfotokopi'],['成绩单','chéngjìdān','rapor'],['悄悄','qiāoqiāo','diam-diam'],['申请','shēnqǐng','mendaftar'],['材料','cáiliào','berkas'],['细节','xìjié','detail'],['盏','zhǎn','kata bantu untuk lampu'],['肩膀','jiānbǎng','bahu'],['居然','jūrán','ternyata'],['爱护','àihù','menyayangi dan menjaga']];
+const SETS=[S,W];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const isHan=c=>/[㐀-鿿]/.test(c);
+const NUM={'0':'零','1':'一','2':'二','3':'三','4':'四','5':'五','6':'六','7':'七','8':'八','9':'九'};
+const norm=s=>[...s.replace(/[0-9]/g,d=>NUM[d])].filter(isHan);
+
+let part=0,idx=0,best=[{},{}];
+function lcsMatch(t,h){
+  const n=t.length,m=h.length,L=Array.from({length:n+1},()=>new Array(m+1).fill(0));
+  for(let i=n-1;i>=0;i--)for(let j=m-1;j>=0;j--)L[i][j]=t[i]===h[j]?L[i+1][j+1]+1:Math.max(L[i+1][j],L[i][j+1]);
+  const ok=new Array(n).fill(false);let i=0,j=0;
+  while(i<n&&j<m){if(t[i]===h[j]){ok[i]=true;i++;j++}else if(L[i+1][j]>=L[i][j+1])i++;else j++}
+  return ok;
+}
+function renderTarget(ok){
+  const text=SETS[part][idx][0];let k=0;
+  $('target').innerHTML=[...text].map(c=>{if(!isHan(c))return esc(c);const cls=ok?(ok[k++]?'ok':'miss'):'';return `<span class="${cls}">${c}</span>`}).join('');
+  $('target').classList.toggle('done',!!ok);
+}
+function load(){
+  stopMic();const it=SETS[part][idx];
+  renderTarget(null);$('py').textContent=it[1];$('id').textContent=it[2];
+  $('heard').textContent='';$('score').classList.remove('show');$('self').classList.remove('show');
+  $('num').textContent=idx+1;$('tot').textContent=SETS[part].length;$('bar').style.width=((idx+1)/SETS[part].length*100)+'%';
+  $('prev').disabled=idx===0;$('next').textContent=idx+1<SETS[part].length?'Berikutnya →':'Kembali ke awal ↺';
+  drawList();
+}
+function drawList(){
+  $('list').innerHTML=SETS[part].map((it,i)=>{const b=best[part][i];return `<button type="button" data-i="${i}" class="${i===idx?'cur':''}"><span>${esc(it[0])}</span><small>${b==null?'':b+'%'}</small></button>`}).join('');
+}
+const applyView=()=>{$('target').classList.toggle('hidden',!$('showTx').checked);$('py').style.display=$('showPy').checked?'':'none';$('id').style.display=$('showTx').checked?'':'none'};
+$('showTx').addEventListener('change',applyView);$('showPy').addEventListener('change',applyView);
+
+let voice=null;const syn=window.speechSynthesis;
+const pick=()=>{if(!syn)return;const vs=syn.getVoices();voice=vs.find(v=>/zh[-_]CN/i.test(v.lang))||vs.find(v=>/^zh/i.test(v.lang))||null};
+if(syn){pick();syn.onvoiceschanged=pick}
+$('listen').addEventListener('click',()=>{if(!syn)return;stopMic();syn.cancel();const u=new SpeechSynthesisUtterance(SETS[part][idx][0]);u.lang='zh-CN';if(voice)u.voice=voice;u.rate=+$('rate').value;syn.speak(u)});
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false,finalText='';
+const note=t=>{$('note').textContent=t;$('note').classList.add('show')};
+function selfMode(msg){note(msg);$('micLbl').textContent='Ucapkan';$('self').classList.add('show')}
+if(!SR)selfMode('Pemeriksaan suara otomatis tidak tersedia di browser ini. Dengarkan, ucapkan dengan keras, lalu nilai sendiri. Untuk pemeriksaan otomatis, buka halaman ini di Google Chrome.');
+function stopMic(){if(rec&&listening){try{rec.abort()}catch(e){}}listening=false;$('mic').classList.remove('on');$('micLbl').textContent=SR?'Bicara':'Ucapkan'}
+function grade(heardText){
+  const t=norm(SETS[part][idx][0]),h=norm(heardText);
+  const ok=lcsMatch(t,h),pct=Math.round(ok.filter(Boolean).length/t.length*100);
+  renderTarget(ok);
+  $('pct').textContent=pct+'%';$('pct').style.color=pct>=80?'var(--jade)':pct>=50?'var(--ink)':'var(--red)';
+  $('sm').textContent=pct===100?'完美！Sempurna!':pct>=80?'很好！Bagus sekali!':pct>=50?'不错！Hampir, coba bagian yang merah.':'再试一次！Dengarkan lagi, lalu coba ulang.';
+  $('score').classList.add('show');
+  if(best[part][idx]==null||pct>best[part][idx])best[part][idx]=pct;drawList();
+}
+$('mic').addEventListener('click',()=>{
+  if(!SR){$('self').classList.add('show');return}
+  if(listening){try{rec.stop()}catch(e){}return}
+  if(syn)syn.cancel();
+  rec=new SR();rec.lang='zh-CN';rec.interimResults=true;rec.maxAlternatives=1;rec.continuous=false;
+  finalText='';renderTarget(null);$('score').classList.remove('show');$('heard').textContent='Mendengarkan… silakan bicara.';
+  rec.onresult=e=>{let inter='';finalText='';for(const r of e.results){if(r.isFinal)finalText+=r[0].transcript;else inter+=r[0].transcript}
+    $('heard').innerHTML='Terdengar: <b>'+esc(finalText+inter)+'</b>'};
+  rec.onerror=e=>{
+    if(e.error==='not-allowed'||e.error==='service-not-allowed')selfMode('Mikrofon tidak diizinkan di sini. Kalau halaman ini dibuka di dalam Claude atau Google Sites, mikrofon biasanya diblokir; buka lewat link langsung di Google Chrome. Sementara itu, latihan bisa dinilai sendiri.');
+    else if(e.error==='no-speech')$('heard').textContent='Tidak terdengar suara. Coba lagi dan bicara lebih dekat ke mikrofon.';
+    else if(e.error==='network')note('Pemeriksaan suara butuh koneksi internet. Periksa koneksi lalu coba lagi.');
+  };
+  rec.onend=()=>{const was=listening;stopMic();if(was&&finalText)grade(finalText);else if(was&&!$('heard').textContent.startsWith('Tidak'))$('heard').textContent='Belum ada suara yang terdengar. Coba lagi.'};
+  try{rec.start();listening=true;$('mic').classList.add('on');$('micLbl').textContent='Ketuk untuk selesai'}catch(e){selfMode('Mikrofon tidak bisa dimulai di sini. Latihan bisa dinilai sendiri.')}
+});
+$('selfOk').addEventListener('click',()=>{best[part][idx]=100;renderTarget(new Array(norm(SETS[part][idx][0]).length).fill(true));drawList()});
+$('selfAgain').addEventListener('click',()=>$('listen').click());
+$('prev').addEventListener('click',()=>{if(idx>0){idx--;load()}});
+$('next').addEventListener('click',()=>{idx=idx+1<SETS[part].length?idx+1:0;load()});
+$('list').addEventListener('click',e=>{const b=e.target.closest('[data-i]');if(b){idx=+b.dataset.i;load();window.scrollTo({top:0,behavior:'smooth'})}});
+const tab=p=>{part=p;idx=0;$('t0').setAttribute('aria-selected',p===0);$('t1').setAttribute('aria-selected',p===1);load()};
+$('t0').addEventListener('click',()=>tab(0));$('t1').addEventListener('click',()=>tab(1));
+load();applyView();
+}
+</script>
+</body>
+</html>
